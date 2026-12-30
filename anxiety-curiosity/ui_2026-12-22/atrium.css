@@ -1,0 +1,14 @@
+#atriumViewport{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;outline:0;touch-action:none}
+#atriumViewport[hidden],#courtKey[hidden]{display:none}
+#travel.atrium #chapter{z-index:4;pointer-events:none}
+#travel.surveying #atriumViewport{cursor:grab}
+#travel.surveying #atriumViewport:active{cursor:grabbing}
+#courtKey{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;gap:24px;align-items:center;z-index:5;background:#072332eb;padding:12px 24px;color:#fff0dc;border:1px solid #c3d4bf88;border-radius:16px;font-size:25px;white-space:nowrap}
+#courtKey button{font:inherit;color:#0f3039;background:#ffe1b4;padding:8px 16px;border-radius:10px}
+#courtKey kbd{margin-right:8px}
+#travel .courtPin{position:absolute;z-index:4;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 16px;font:600 24px/1.3 Arial;color:#fffbea;background:#071e2ef0;box-shadow:0 4px 14px #08131d55;border:2px solid var(--accent);border-radius:24px}
+#travel .courtPin:is(:hover,:focus-visible,[aria-pressed=true]){color:#081c28;background:var(--accent);outline-offset:4px}
+#travel .courtPin[hidden]{display:none}
+#cinema:has(.surveying) #skip{display:none}
+#liveTools #lookAround{font-size:17px;white-space:nowrap;width:auto;padding-inline:11px}
+@media(max-width:650px){#liveTools #lookAround span{display:none}}

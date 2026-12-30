@@ -1,0 +1,28 @@
+
+#screen.projected #portal{transform:var(--projection,var(--stage-fit))}
+.projected #rig,.projected #glass{display:block;position:absolute;inset:0;opacity:var(--material,1);pointer-events:none}
+.projected #skip{display:none}
+.projected #cinema{cursor:default}
+#order .find{gap:6px}
+#filter{flex:1;min-width:0}
+#findExhibits{border:1px solid var(--edge);color:#0d544c;background:#f1f8f6;font-size:14px;padding:8px 10px}
+#findExhibits:hover,#findExhibits[aria-pressed=true]{background:#09675f;color:white}
+#findExhibits[aria-pressed=true]::after{content:"×";padding-inline-start:3px}
+.projected #glass{opacity:.12}
+#screen.cutToPhone #cinema{background:#040912}
+#appearance .field{margin-top:0}
+#roomPane #rehearse{width:100%;margin:8px 0 2px;justify-content:center}
+#appearance .exhibitMeta,.exhibitLink{margin:7px 0 8px;padding:11px 12px;color:#0d4443;background:linear-gradient(124deg,#f5f8ef,#e0f2ed);border-radius:9px;line-height:1.32}
+#appearance .exhibitMeta strong,.exhibitLink b{display:block;font-size:15px}
+#appearance .actionLink,.exhibitLink .actionLink{padding:6px 0 2px;font-size:14px;gap:5px;margin:0;display:flex;align-items:center;color:#166357;background:transparent}
+.exhibitLink .bordered{margin-top:9px;width:100%;display:flex;justify-content:center;align-items:center}
+#appearance .actionLink:hover,.exhibitLink .actionLink:hover{color:#034845;text-decoration:underline}
+#appearance .actionLink i,.exhibitLink .actionLink i{width:15px;height:15px}
+#recordingChoices .replaceDrop{background:#eef7f5;position:relative;color:#064b45;font-weight:600;display:flex;gap:9px;align-items:center;justify-content:center;min-height:64px;border:1px dashed #64988e;border-radius:9px;cursor:pointer}
+#recordingChoices .replaceDrop:focus-within{outline:3px solid #98651f}
+#recordingFile{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+#recordingName{overflow-wrap:anywhere}
+#recordingPreview :is(audio,video){display:block;width:100%;max-height:30vh;border-radius:9px;margin:14px 0}
+#recMsg,#letterHint{font-size:15px;font-weight:600;color:#914721}
+#recordingChoices .field{margin:12px 0}
+#recordingChoices select,#appearance select{max-width:100%}

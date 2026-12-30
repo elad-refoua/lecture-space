@@ -1,0 +1,1 @@
+window.JOURNEY_FILMS={"FILMS":{},"ROOMS":{"garden":[],"booth":[],"wonders":[],"workshop":[],"library":[],"meeting":[],"practice":[],"observatory":[],"cinema":[],"rehearsal":[],"hosting":[],"night":[],"lighthouse":[]},"STOPS":{}};

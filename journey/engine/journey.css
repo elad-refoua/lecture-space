@@ -1,0 +1,26 @@
+#journeyCanvas{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;transform:var(--stage-fit);z-index:11;pointer-events:none;display:block;outline:0;touch-action:none}
+#journeyCanvas[hidden],.journeyPlate[hidden],#journeyTitle[hidden],#journeyPins[hidden]{display:none}
+.journeyPlate{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;z-index:9;pointer-events:none;background:linear-gradient(160deg,#f6ecd8,#ece3d2 55%,#dfe6e6);overflow:hidden}
+.journeyPlate img{width:100%;height:100%;display:block}
+.journeyPlate img[hidden]{display:none}
+
+#screen.journeyRest #portal{transform:var(--projection,var(--stage-fit))}
+#screen.journeyRide #cinema{background:transparent}
+#screen.journeyRide #rig,#screen.journeyRide #glass,#screen.journeyRide #travel{display:none}
+#screen.journeyObject #portal{opacity:0;pointer-events:none}
+#screen:is(.journeyRest,.journeyRide){background:#0a1420}
+#journeyTitle{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;transform:var(--stage-fit);z-index:12;pointer-events:none;direction:rtl;color:#fff4de}
+#journeyTitle>div{position:absolute;right:5%;bottom:8%;padding-right:26px;border-right:3px solid #f0c98d;max-width:900px;text-align:right;text-shadow:0 1px 14px #04101bcc,0 0 3px #04101b80}
+#journeyTitle small{display:block;font:500 28px/1.35 Heebo,Arial,sans-serif;opacity:.9}
+#journeyTitle strong{display:block;font:700 48px/1.25 "Frank Ruhl Libre","Heebo",Arial,serif}
+#journeyCaption{position:absolute;inset:auto 5% 6% auto;color:#fff4de;font:600 34px/1.3 Heebo,Arial,sans-serif}
+#journeyPins{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;transform:var(--stage-fit);z-index:13;pointer-events:none;direction:rtl}
+#journeyPins button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;padding:8px 20px;font:600 25px/1.3 Heebo,Arial,sans-serif;color:#fff6e4;background:#10202be0;border:1px solid #f0c98d99;border-radius:24px;cursor:pointer}
+#journeyPins button:is(:hover,:focus-visible,[aria-pressed=true]){background:#f4d6a4;color:#13202a}
+#journeyPins .back{left:50%;bottom:3%;top:auto;transform:translateX(-50%);background:#f4d6a4;color:#13202a}
+#screen.journeyMap #journeyCanvas{pointer-events:auto;cursor:grab}
+#screen.journeyMap #journeyCanvas:active{cursor:grabbing}
+#screen.journeyMap #skip,#screen.journeyMap #portal{display:none}
+
+#liveTools #journeyCloser{font-size:17px;white-space:nowrap;width:auto;padding-inline:11px}
+@media(max-width:900px){#liveTools #journeyCloser span{display:none}}
