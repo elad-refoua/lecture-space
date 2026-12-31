@@ -375,7 +375,7 @@ T.screen({
           const p = TREAD(i);
           return '<div class="abs tline" data-s="' + (i + 1) + '" style="right:' + (1920 - (700 + p.left - 30)) + 'px;top:' + (250 + p.top) + 'px"><span class="tl">' + s.line + '</span>' +
             (s.ex ? '<span class="tex"><b>למשל:</b> ' + s.ex + '</span>' : '') + '</div>';
-        }).join('') + K.cite(['smart']);
+        }).join('') + K.cite(['smart', 'smartRev']);
     },
     step: function (el, k, o) {
       paint(el, o, function () {
