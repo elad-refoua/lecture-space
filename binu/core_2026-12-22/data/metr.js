@@ -1,1 +1,0 @@
-window.METR={"points":[],"named":[]};

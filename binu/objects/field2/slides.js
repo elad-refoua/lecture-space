@@ -1,2 +1,0 @@
-
-window.JourneyReaders=window.JourneyReaders||{};
