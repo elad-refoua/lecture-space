@@ -9,7 +9,7 @@ const K = { esc: esc };
 K.ACTS = ['פתיחה', '', 'מהי בינה מלאכותית', 'סיפור אחד', 'טיפול', 'עבודה סוציאלית', 'הסרט', 'שאלות', 'הדגמה בלייב'];
 T.acts(K.ACTS);
 K.T = {
-    date: '',
+    date: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
     site: 'eladrefoua.com/jerusalem-welfare-2026-12-14/',
     ai20: '20 שניות על מהי בינה מלאכותית',
     nobelSaved: 'הדף של ועדת פרס נובל · צולם ב-2.12.2026'

@@ -30,7 +30,7 @@
  for(const [side,s] of [['left',-1],['right',1]])for(const [name,z] of Object.entries(BAYS[side]))
   STOPS[name]={look:'n',eye:[s*5.05,5.55,z+3.2],aim:[s*4.55,5.42,z],fov:44,sheet:[s*3.6,5.78,z-.4],width:3.4,object:[s*6.0,4.55,z],stock:'gallery',side:s,bay:z};
  const AT={'13':'books','14':'window','15':'lamps','16':'seat','18':'catalogue','19':'shelf',eye:'eye','left-out':'eye','voice-body':'curtain',errors:'glance',afterwards:'catalogue','five-times':'catalogue',
-  blacklight:'pegs','no-such-book':'gap','seven-questions':'porter','wall-of-covers':'covers','two-names':'seals','you-first':'mat',dinner:'dinner','three-eyes':'lids',ceiling:'pane','x-0':'switchboard','x-1':'weather','turning-door':'turning-door',
+  blacklight:'pegs','no-such-book':'gap','seven-questions':'porter','wall-of-covers':'covers','two-names':'seals','you-first':'mat',dinner:'dinner','three-eyes':'lids',ceiling:'pane',colleagues:'switchboard','it-depends':'weather','turning-door':'turning-door',
   'calms-or-stirs':'breath','book-club':'level',chaplains:'birds','same-rupture':'tracings',vignettes:'spikes','israel-net':'borrowers','how-one-asks':'sieves','two-countries':'radios','after-october':'paintbox','enough-sessions':'doorpost'};
  function paneOf(s){
   if(s.eye)return {eye:V(...s.eye),aim:V(...s.aim),fov:s.fov};

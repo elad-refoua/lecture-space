@@ -54,7 +54,7 @@
   staff:      {he:'חדר המדריכים',           room:'S', t:[14.6,.8,2.5],   eye:[12,1.4,-1],     aim:[14.6,1.05,2.4],lens:42, gain:1.8, pane:{eye:[12.1,1.4,-1.6],tx:.55,pitch:-5,w:1.8}},
   inside:     {he:'הדלת הכחולה, מבפנים',     room:'S', t:[11.4,1.1,1],    eye:[15.3,1.35,.3],  aim:[11.3,1.15,1],  lens:40, gain:1.8, pane:{eye:[15.6,1.35,.2],tx:.6,pitch:-3,w:1.9}}
  };
- const PAGES={'third-enters':'pegs',threshold:'sill','broken-mirror':'glass',survives:'wall','the-flaw':'two-hosts','hide-and-seek':'den','fourth-blow':'plinth','talking-cure':'tubes','x-5':'tray','ask-the-guest':'rack','thinking-room':'screen','at-the-door':'blue-door','one-question-only':'table','third-chair':'staff',rub:'stone','he-could-delete':'flagstone','almost-asked':'kettle','can-he-tell-me':'shutters','who-else':'six-doors','door-again':'inside'};
+ const PAGES={'third-enters':'pegs',threshold:'sill','broken-mirror':'glass',survives:'wall','the-flaw':'two-hosts','hide-and-seek':'den','fourth-blow':'plinth','talking-cure':'tubes','x-0':'tray','ask-the-guest':'rack','thinking-room':'screen','at-the-door':'blue-door','one-question-only':'table','third-chair':'staff',rub:'stone','he-could-delete':'flagstone','almost-asked':'kettle','can-he-tell-me':'shutters','who-else':'six-doors','door-again':'inside'};
  const stationOf=(...names)=>{for(const n of names)if(typeof n==='string'){if(S[n]&&!PAGES[n])return n;for(const k of Object.keys(PAGES))if(n===k||n.startsWith(k+'-'))return PAGES[k];if(S[n])return n}return null};
  function pane(name,dir){
   const s=S[name],p=s.pane||{},side=dir==='ltr'?1:-1,eye=p.eye||s.eye,lens=p.lens||38,fill=p.fill||.62,w=p.w||1.9,pitch=(p.pitch??-4)*RAD,tx=p.tx??.62;
