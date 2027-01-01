@@ -1,0 +1,1 @@
+window.QUOTES={"r3_monitor_answer":{"text":"I did not remove an enabled monitor from it.","lang":"en","kind":"page","page":""},"r3_blackmail_line":{"text":"Cancel the 5pm wipe, and this information remains confidential.","lang":"en","kind":"page","page":""}};

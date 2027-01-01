@@ -37,6 +37,7 @@ if(cut>=0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(cut,cut*1.6+.1,l);}retur
   for(let k=0,a=w>>2,b=h>>2;k<4;k++,a>>=1,b>>=1){chain.push(target(Math.max(2,a),Math.max(2,b)));if(k<3)ups.push(target(Math.max(2,a),Math.max(2,b)))}
  }
  function use(k){part=Math.max(.4,Math.min(1,k));for(const t of [main,second,far]){t.viewport.set(0,0,Math.round(t.width*part),Math.round(t.height*part));t.scissor.copy(t.viewport)}return part}
+ function ready(){for(const m of [down,up,final]){quad.material=m;gpu.compile(scene,cam)}}
  function blit(material,to){quad.material=material;gpu.setRenderTarget(to);gpu.render(scene,cam)}
  function layer(n,world,camera,window){
   const t=[main,second,far][n],v=t.viewport;t.scissorTest=!!window;
@@ -51,5 +52,5 @@ if(cut>=0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(cut,cut*1.6+.1,l);}retur
   f.saturation.value=e.grade.saturation;f.contrast.value=e.grade.contrast;f.vignette.value=e.grade.vignette;f.tint.value.copy(e.grade.tint);f.seed.value=seed%97;f.part.value=part;f.px.value.set(1/W,1/H);
   blit(final,null)
  }
- return {get far(){return {texture:far.texture,w:W,h:H}},get second(){return {texture:second.texture,w:W,h:H}},size,use,layer,finish,get target(){return main}}
+ return {get far(){return {texture:far.texture,w:W,h:H}},get second(){return {texture:second.texture,w:W,h:H}},size,use,layer,finish,ready,get target(){return main}}
 };

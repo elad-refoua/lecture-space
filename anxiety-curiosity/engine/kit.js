@@ -75,7 +75,7 @@
  }
  const loading=new Map();
  function load(src){
-  if(!loading.has(src))loading.set(src,new Promise(done=>{
+  if(!loading.has(src))loading.set(src,new Promise(async done=>{if(window.JourneyFirst)await window.JourneyFirst;
    let n=0;const go=()=>{const s=document.createElement('script');s.src=src;s.async=false;
    s.onload=()=>done(true);s.onerror=()=>{s.remove();if(++n<4)setTimeout(go,800*n);else{console.warn('journey: missing '+src);done(false)}};
    document.head.append(s)};go()

@@ -19,11 +19,13 @@
    for(const href of WEB.styles)document.head.insertBefore(Object.assign(document.createElement('link'),{rel:'stylesheet',href}),document.querySelector('link[href="web/page.css"]'));
    for(const src of WEB.scripts)document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:src}));
    for(const src of WEB.scripts)await script(src);
-   S.d=normalize(window.PORTABLE);if(phone&&S.d.journey)Object.assign(S.d.journey,{walkers:false,heads:false});S.i=S.k=0;selectSlide(0);return true
+   S.d=normalize(window.PORTABLE);if(phone&&S.d.journey)Object.assign(S.d.journey,{walkers:false,heads:false});S.i=S.k=0;selectSlide(0);soon();return true
   })().catch(e=>{say('משהו לא נטען. כדאי לבדוק את החיבור ולפתוח את הדף שוב.');go.disabled=false;go.textContent='לפתוח שוב';go.onclick=()=>location.reload();console.error('the page did not load: '+e.message);return false})
  }
+ const soon=()=>{if(phone)return;const go=()=>{if(!S.show&&JourneyNear.started&&JourneyNear.ready(S.d.slides[0])&&motionOK())try{JOURNEY.first(S.d.slides[0])}catch{}else if(!S.show)setTimeout(go,200)};setTimeout(go,400)};
  async function enter(){
   if(wanted)return;wanted=true;go.disabled=true;go.textContent='נכנסים…';again.hidden=true;if(!await bring())return;const t0=performance.now();
+  if(window.JourneyStills?.of(S.d.slides[from]?.uid)){while(!S.ready&&performance.now()-t0<20000)await new Promise(done=>setTimeout(done,30));ready();begin_();return}
   const wait=()=>{
    say('המקומות נבנים. זה לוקח כמה שניות.');
    let up=false;try{up=S.d&&S.ready&&document.readyState==='complete'&&JOURNEY.init()}catch{}
@@ -39,7 +41,7 @@
  function ready(){
   if(laid)return;laid=true;
   const select=window.selectSlide;let turn=0;
-  window.selectSlide=(i,...more)=>{const a=S.d.slides[Math.max(0,Math.min(i,S.d.slides.length-1))],n=++turn;if(!a||JourneyNear.ready(a))return select(i,...more);toast('רגע, המקום הבא נטען');JourneyNear.wait(a).then(()=>{if(n===turn){at('toast').hidden=true;select(i,...more)}})};
+  window.selectSlide=(i,...more)=>{const a=S.d.slides[Math.max(0,Math.min(i,S.d.slides.length-1))],n=++turn;if(!a||JourneyNear.ready(a)||window.JourneyStills?.of(a.uid))return select(i,...more);toast('רגע, המקום הבא נטען');JourneyNear.wait(a).then(()=>{if(n===turn){at('toast').hidden=true;select(i,...more)}})};
   const step=window.step;window.step=dir=>{
    if(JourneyNear.waiting)return;const a=asking();if(!a)return step(dir);
    if(dir>0){a.take?.();return step(1)}
@@ -56,7 +58,7 @@
   if(!laid||!S.show||!S.d)return;const a=current(),on=S.d.slides.filter(x=>onRoute(x)&&!window.JourneyBoards?.passed(x)),n=on.indexOf(a)+1,bar=at('webWhere'),name=label(a),many=(n||'')+' מתוך '+on.length;
   if(bar.firstElementChild.textContent!==name)bar.firstElementChild.textContent=name;if(bar.lastElementChild.textContent!==many)bar.lastElementChild.textContent=many;
   const film=window.JourneyRoute?.now,b=at('webFilm');b.hidden=!film?.film||film.waits||S.busy;if(!b.hidden)b.textContent=film.playing&&!film.over?'לעצור את הסרט':film.over?'שוב מההתחלה':'לנגן את הסרט';
-  let near='';try{near=!S.busy&&!window.JourneyFree?.on&&a?JOURNEY.stop(a).plan.content:''}catch{}at('webNear').hidden=near!=='pane'&&near!=='full'||near==='full'&&!paint.near;at('webNear').textContent=near==='full'?'חזרה למקום':'השקף מקרוב';if(paint.at!==S.i){paint.at=S.i;paint.near=false}
+  let near='';try{near=!S.busy&&!window.JourneyFree?.on&&a&&JourneyNear.ready(a)?JOURNEY.stop(a).plan.content:''}catch{}at('webNear').hidden=near!=='pane'&&near!=='full'||near==='full'&&!paint.near;at('webNear').textContent=near==='full'?'חזרה למקום':'השקף מקרוב';if(paint.at!==S.i){paint.at=S.i;paint.near=false}
   at('webSound').setAttribute('aria-pressed',String(!window.JourneySound?.muted));at('webFree').hidden=phone||!window.JourneyFreeWanted?.();at('webFree').textContent=window.JourneyFree?.on?'חזרה להרצאה':'סיור חופשי';
   at('webFull').hidden=!document.documentElement.requestFullscreen;at('webFull').textContent=document.fullscreenElement?'חלון רגיל':'מסך מלא'
  }

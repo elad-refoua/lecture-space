@@ -5,7 +5,7 @@ const uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint3
 const rooms={
  lobby:['המבואה','איפה אנחנו?'],
  studio:['האולפן','למי אנחנו מקשיבים?'],
- discovery:['גלריית התגליות','מה היא כבר יודעת לעשות?'],
+ discovery:['גלריית התגליות','?'],
  research:['מעבדת המחקר','מה למדנו מהמחקר?'],
  meeting:['חדר השיחה','מה קורה בינינו?'],
  practice:['חדר התרגול','איך זה נראה בעבודה שלנו?']

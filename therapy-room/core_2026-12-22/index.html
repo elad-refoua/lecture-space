@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>בין חרדה לסקרנות · חדר הטיפול ומעבר לו</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts_embedded.css">
+<link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/sims.css">
+<style>
+/* Keep the active artwork and its backdrop on the same layer while the
+   host moves the iframe. Only native slide swaps need a layer hint. */
+#stage .screen:not(.entering):not(.leaving),
+#stage .screen:not(.active):not(.entering):not(.leaving) * {will-change:auto}
+</style>
+<link rel="stylesheet" href="css/room-audio.css">
+<link rel="stylesheet" href="css/room-film.css">
+<link rel="stylesheet" href="css/room-music.css">
+<link rel="stylesheet" href="css/room-agents.css">
+<link rel="stylesheet" href="css/room-words.css">
+<style>
+body[data-exhibit] #progress{visibility:hidden}
+/* All slides are positioned layers. Give their host a real viewport, and
+   keep focused controls from scrolling the art inside the camera frame. */
+#screens{position:absolute;inset:0}
+body[data-exhibit] :is(#stage,#screens,.screen.active){overflow:clip}
+.exhibit-root{position:absolute;inset:0;pointer-events:none}
+body[data-exhibit] .exhibit-root button{pointer-events:auto}
+body[data-exhibit] #stage .screen.active{animation:none}
+@media(prefers-reduced-motion:reduce){
+ body[data-exhibit] .exhibit-root,body[data-exhibit] .exhibit-root *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+<link rel="stylesheet" href="../editor/player/pages.css">
+</head>
+<body class="theme-paper">
+<div id="stage">
+  <div id="screens"></div>
+  <div id="overlay"><div class="pane"></div><div class="x">לחצו לסגירה</div></div>
+  <div id="progress"></div>
+  <div id="black"></div>
+</div>
+<script src="data/facts.js"></script>
+<script src="data/quotes.js"></script>
+<script src="data/notes.js"></script>
+<script src="data/videos.js"></script>
+<script src="data/song.js"></script>
+<script src="data/metr.js"></script>
+<script src="sim-player/data/meta.js"></script>
+<script src="js/nearby.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/screens_a.js"></script>
+<script src="js/screens_b.js"></script>
+<script src="js/screens_sims.js"></script>
+<script src="js/begin.js"></script>
+<script src="../objects/scan/qr.js"></script>
+<script src="../objects/scan/links.js"></script>
+<script src="../editor/player/page_keys.js"></script>
+<script src="../editor/player/media.js"></script>
+<script src="../editor/player/pages.js"></script>
+<script src="../editor/player/shapes.js"></script>
+<script src="../editor/player/talkpage.js"></script>
+<script src="../editor/player/filmbar.js"></script>
+<script src="../editor/player/cites.js"></script>
+<script src="js/room-runtime.js"></script>
+<script src="js/booth-speech.js"></script>
+<script src="js/booth-acting.js"></script>
+<script src="js/booth-face.js"></script>
+<script src="js/room-hosts.js"></script>
+<script src="js/room-audio.js"></script>
+<script src="js/room-film.js"></script>
+<script src="js/room-music.js"></script>
+<script src="js/room-agents.js"></script>
+<script src="js/room-words.js"></script>
+<script src="adapter.js"></script>
+<script src="../engine/objects/slide-voice.js"></script>
+</body>
+</html>

@@ -1,4 +1,7 @@
 #journeyCanvas{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;transform:var(--stage-fit);z-index:11;pointer-events:none;display:block;outline:0;touch-action:none}
+#journeyStill{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;transform:var(--stage-fit);z-index:11;pointer-events:none;display:block;opacity:1}
+#journeyStill.going{opacity:0;transition:opacity .6s ease}
+#journeyStill[hidden]{display:none}
 #journeyCanvas[hidden],.journeyPlate[hidden],#journeyTitle[hidden],#journeyPins[hidden]{display:none}
 .journeyPlate{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;z-index:9;pointer-events:none;background:linear-gradient(160deg,#f6ecd8,#ece3d2 55%,#dfe6e6);overflow:hidden}
 .journeyPlate img{width:100%;height:100%;display:block}

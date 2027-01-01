@@ -10,7 +10,7 @@
  const rooms=new Map();
  const hub=()=>J.world(REG.hub),turnOf=w=>Math.atan2(w.matrix.elements[8],w.matrix.elements[10]),into=(w,v)=>v.clone().applyMatrix4(w.matrix.clone().invert());
  const plan=x=>J.plans().get(x.uid),route=()=>S.d.slides.filter(onRoute),inWorld=id=>route().filter(x=>plan(x)?.world===id);
- const places=()=>{const l=new Set([REG.hub]);for(const [id,x] of Object.entries(REG.worlds))if(x.way!=='cut')l.add(id);return l},far=()=>Object.entries(REG.worlds).filter(([,x])=>x.way==='cut').map(([id])=>id);
+ const places=()=>{const l=new Set([REG.hub]);for(const [id,x] of Object.entries(REG.worlds))if(!x.way)l.add(id);return l},far=()=>Object.entries(REG.worlds).filter(([,x])=>x.way).map(([id])=>id);
  function room(id){
   if(rooms.has(id))return rooms.get(id);
   const w=J.world(id),r={w,id,g:window.JourneyGround.of(w),stops:[],group:new T.Group()};r.group.name='free';w.root.add(r.group);rooms.set(id,r);
@@ -167,7 +167,7 @@
  }
  const dark=make('div',{id:'freeDark'});box.append(dark);
  function leap(id){
-  const w=REG.worlds[id].way==='cut'?id:REG.hub;if(act?.kind==='dark')return;act={kind:'dark'};dark.classList.add('on');
+  const w=REG.worlds[id].way?id:REG.hub;if(act?.kind==='dark')return;act={kind:'dark'};dark.classList.add('on');
   setTimeout(()=>{if(!on||!walking){dark.classList.remove('on');return}
    high=null;ways.high(false);const r=room(w),g=r.w.hub?null:ways.gate(r.w,true);act=null;
    if(g){const e=into(r.w,g.eye),d=into(r.w,g.aim).sub(e).setY(0).normalize();settleAt(r,C.pose({...g,eye:V(e.x+d.x*1.5,e.y,e.z+d.z*1.5).applyMatrix4(r.w.matrix)}))}
@@ -175,7 +175,7 @@
    act=null;tell(r,true);show();setTimeout(()=>dark.classList.remove('on'),260)},motionOK()?380:0)
  }
  function enter(id){
-  if(!on||!walking)return;if(REG.worlds[id].way==='cut'||here.w.cfg.way==='cut'){leap(id);return}const r=room(id),c=ROOMS[id]||{};if(r===here&&!high)return;
+  if(!on||!walking)return;if(REG.worlds[id].way||here.w.cfg.way){leap(id);return}const r=room(id),c=ROOMS[id]||{};if(r===here&&!high)return;
   const g=r.w.hub?null:ways.gate(r.w,true);let at,look;
   if(r.w.hub){const d=ways.through(here.id,false).at(-1).eye;at=[d.x,d.z];look=V(0,2.6,0)}
   else{const e=into(r.w,g.eye),a=into(r.w,g.aim),d=a.clone().sub(e).setY(0).normalize();at=[e.x+d.x*1.5,e.z+d.z*1.5];look=c.look?V(...c.look):a}
@@ -289,7 +289,7 @@
   for(const b of [...names.children])if(!list.has(b.dataset.id))b.remove();
   for(const [id,[text,fn]] of list){
    const b=name(id,text,fn);let v,ok=true;
-   if(REG.worlds[id]?.way==='cut'){edge(b,V(0,3.2,0).applyMatrix4(placeOf(id)));continue}
+   if(REG.worlds[id]?.way){edge(b,V(0,3.2,0).applyMatrix4(placeOf(id)));continue}
    if(id==='out'){v=doorOf(here).setY(2.5+(level(here,doorOf(here).x,doorOf(here).z)||0)).applyMatrix4(here.w.matrix)}
    else if(id===REG.hub)v=V(0,5.6,0);
    else{const g=ways.through(id,true)?.[1].eye;if(!g){b.hidden=true;continue}v=g.clone().setY(high?3.9:3.75);
@@ -316,6 +316,7 @@
  window.restStage=function(){if(on&&walking)return;before.rest();if(S.show)signs()};
  window.leave=function(){if(on){on=walking=false;home=null;high=null;ways.high(false);act=null;forget();show()}started=false;F.close();before.leave();signs()};
  window.begin=function(...x){started=false;const r=before.begin(...x);signs();return r};
+ if(S.show)signs();
  const survey=window.atriumTour.survey;window.atriumTour.survey=function(...x){if(on&&walking){above();return}return survey.apply(this,x)};
  document.querySelector('#exitShow').onclick=()=>window.leave();
  J.toggle=function(){return on&&walking?false:before.toggle()};

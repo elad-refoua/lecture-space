@@ -15,6 +15,7 @@ window.JourneyActivities=(() => {
    if(d&&d.readyState==='complete'&&w.TALK&&w.RoomRuntime&&!w.__journeyVoice&&!d.querySelector('[data-journey]')){
     const s=d.createElement('script');s.src='../engine/objects/slide-voice.js';s.dataset.journey='1';d.body.append(s)
    }
+   if(d&&d.readyState==='complete'&&w.TALK&&!w.__boothMen&&S.d?.slides.some(x=>x.id==='01r')&&!d.querySelector('[data-booth-men]')){const b=d.createElement('script');b.src='../engine/objects/booth-men.js';b.dataset.boothMen='1';d.body.append(b)}
    if(S.ready){ask();say('hello')}
   }catch(e){}
   if(!wired&&(plug.n=(plug.n||0)+1)<240)setTimeout(plug,250)

@@ -38,9 +38,10 @@
   const live={sun:null,air:null,lamps:[],turn:new T.Quaternion()},found=[];g.group.updateMatrixWorld(true);g.group.traverse(o=>{if(o.isLight)found.push(o)});
   for(const l of found){if(l.isPointLight){l.position.copy(l.getWorldPosition(V()));live.lamps.push(l)}else if(l.isDirectionalLight)live.sun=l;else live.air=l;l.removeFromParent()}
   live.lamps.sort((a,b)=>b.intensity-a.intensity);
-  const door=key=>g.gates.find(x=>x.key===key);
+  const door=key=>g.gates.find(x=>x.key===(key==='rehearsal'?'practice':key));
   for(const x of g.gates)if(!reg[x.key])x.setLight(.10);
-  const WAYS={study:g.mouths.study,hosting:g.mouths.hosting,...Object.fromEntries(['cinema','night','lighthouse'].map(k=>[k,{angle:PI,half:1.6/16.9,width:3.2}]))};
+  const WAYS={study:g.mouths.study,hosting:g.mouths.hosting,...Object.fromEntries(['cinema','night','lighthouse'].map(k=>[k,{angle:PI,half:1.6/16.9,width:3.2,side:.75}]))};
+  for(const k of ['study','hosting'])if(reg[k])g.openMouth(k);
   const wayTo=key=>{const w=WAYS[key];if(!w)return null;const o=V(Math.sin(w.angle),0,-Math.cos(w.angle));return {w,o}};
   const seat=(deg,face)=>{const p=polar(deg,3.05);return {at:[p.x,p.z],yaw:PI-face*RAD,seat:.47}};
   const places={'wall:1':seat(69,64),'wall:2':seat(80,60),'wall:3':seat(118,62)};
@@ -57,7 +58,7 @@
    ring:{radius:9.6,height:1.75,gates:15.9,entrance:PI},
    gateTo(key){
     const d=door(key);if(d){const p=d.position,i=d.direction;return [{eye:p.clone().addScaledVector(i,5.4).setY(1.72),aim:p.clone().addScaledVector(i,-1).setY(1.75),fov:52},{eye:p.clone().addScaledVector(i,.7).setY(1.72),aim:p.clone().addScaledVector(i,-7).setY(1.7),fov:56}]}
-    const q=wayTo(key);if(!q)return null;const at=(r,y)=>q.o.clone().multiplyScalar(r).setY(y);return [{eye:at(11.4,1.72),aim:at(17.6,1.6),fov:52},{eye:at(16.2,1.72),aim:at(24,1.5),fov:56}]
+    const q=wayTo(key);if(!q)return null;const u=V(-q.o.z,0,q.o.x).multiplyScalar(q.w.side||0),at=(r,y)=>q.o.clone().multiplyScalar(r).add(u).setY(y);return [{eye:at(11.4,1.72),aim:at(17.6,1.6),fov:52},{eye:at(16.2,1.72),aim:at(24,1.5),fov:56}]
    },
    gateBox(key){if(door(key))return g.corners(key);const q=wayTo(key);if(!q)return null;const u=V(Math.cos(q.w.angle),0,Math.sin(q.w.angle));return [0,1,2,3].map(i=>q.o.clone().multiplyScalar(16.9).addScaledVector(u,(i&1?1:-1)*q.w.width/2).setY(i&2?3:0).toArray())},
    visit(key){door(key)?.setVisited(1)},

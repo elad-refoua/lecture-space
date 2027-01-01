@@ -397,8 +397,9 @@ function create(THREE, opts = {}) {
   let baked = false;
   const bake = r => {
     if (baked) return; baked = true;
-    const s = new THREE.Scene(), q = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), bakeMat), c = new THREE.Camera(); q.frustumCulled = false; s.add(q);
-    const t = r.getRenderTarget(), a = r.autoClear; r.setRenderTarget(skyRT); r.render(s, c); r.setRenderTarget(t); r.autoClear = a;
+    if (!bake.s) { const q = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), bakeMat); q.frustumCulled = false; bake.s = new THREE.Scene(); bake.s.add(q); bake.c = new THREE.Camera(); }
+    const t = r.getRenderTarget(), a = r.autoClear, was = r.late?.n; r.setRenderTarget(skyRT); r.render(bake.s, bake.c); r.setRenderTarget(t); r.autoClear = a;
+    if (r.late && r.late.n !== was) baked = false;
   };
   const dome = mesh(new THREE.SphereGeometry(1, 48, 32), mat({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { uSky: { value: skyRT.texture } }, vertexShader: `varying vec3 vD; void main(){ vD=position; vec3 P=position; ${INF('.99995')} }`, fragmentShader: GL_COMMON + `
     varying vec3 vD; uniform sampler2D uSky; void main(){ vec3 d=normalize(vD); float el=asin(clamp(d.y,-1.,1.)),az=atan(d.x,-d.z);

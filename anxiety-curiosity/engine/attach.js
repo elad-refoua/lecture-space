@@ -22,7 +22,9 @@
 (() => {
  const before={step:window.step,command:window.command};
  const mine=()=>{try{return S.show&&!S.busy&&JOURNEY.mode==='rest'&&$('#black').hidden&&!$('#dialog').open&&JOURNEY.stop(current()).plan.content==='world'?JOURNEY.stop(current()).object?.raw.act:null}catch{return null}};
- window.step=function(dir){const a=mine(),r=a?.turn?a.turn(dir):false;if(r==='next')return before.step(1);if(!r)return before.step(dir)};
+ window.step=function(dir){
+  if(dir>0&&S.show&&JOURNEY.behind){toast('עוד רגע, המקום מתעורר');return}
+  const a=mine(),r=a?.turn?a.turn(dir):false;if(r==='next')return before.step(1);if(!r)return before.step(dir)};
  window.command=function(key,code){
   if((key===' '||key==='enter')&&mine()?.take?.()){before.step(1);return true}
   const a=/^[1-9]$/.test(key)?mine():null;

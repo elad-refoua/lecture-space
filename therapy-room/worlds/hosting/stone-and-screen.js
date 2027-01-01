@@ -1,0 +1,15 @@
+
+window.JourneyObjects['stone-and-screen']={create(){
+ const m=window.JourneyHosting.matter(),{T,V,PI,M,batch,sheet,slab,lathe,rod,contact,std}=m,{mix,S}=window.JourneyHosting.plan,root=new T.Group(),[X,,Z]=S.screen.t,TOP=.72,eye=S.screen.pane.eye,yaw=Math.atan2(eye[0]-X,eye[2]-Z);
+ const s=batch(M.stone,{seed:131});s.add(slab(.5,TOP,.42,.03,1.08),{at:[X,TOP/2,Z],turn:[0,yaw+.12,0],color:'#cdc1a3',tone:0});for(const k of [-1,1])s.add(slab(.09,.05,.3,.012,1),{at:[X+Math.sin(yaw+PI/2)*0+Math.sin(yaw)*k*.12,TOP+.02,Z+Math.cos(yaw)*k*.12],turn:[0,yaw+PI/2,0],color:'#b9ab8a',tone:0});s.done(root,'block');contact(root,X,Z,.5);
+ const R=.27,stone=new T.Group(),g=lathe([[0,-.085],[R*.55,-.088],[R*.86,-.074],[R*.97,-.045],[R,0],[R*.97,.045],[R*.86,.074],[R*.55,.088],[0,.085]],64);g.rotateZ(-PI/2);
+ {const p=g.attributes.position,n=g.attributes.normal,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.016*Math.sin(y*31+z*17)+.012*Math.sin(z*43-y*19);p.setXYZ(i,x*(1+.05*Math.sin(y*14+z*9)),y*k,z*k)}g.computeVertexNormals()}
+ const mat=std({roughness:.93,vertexColors:false,color:'#ffffff'},{code:`varying vec3 locP;float limeH=0.;`,vertex:'locP=position;',color:`{float a=fb(locP.yz*9.+3.),b=ns(locP.yz*70.),e=locP.x+(a-.5)*.045;vec3 c=vec3(.36,.335,.29)*(.75+.5*a);float edge=length(locP.yz)/${R.toFixed(2)};
+   c=mix(c,vec3(.78,.75,.67)*(.88+.2*a),smoothstep(.042,.066,e));c=mix(c,vec3(.018,.016,.015)*(.7+1.2*b*a),smoothstep(-.04,-.066,e));limeH=a*.012+b*.002;diffuseColor.rgb=c;}`,normal:'normal=bump(normal,limeH,1.);'});
+ {const o=mat.onBeforeCompile;mat.onBeforeCompile=q=>{o(q);q.vertexShader='varying vec3 locP;\n'+q.vertexShader}}
+ const disc=new T.Mesh(g,mat);disc.castShadow=disc.receiveShadow=true;disc.name='hearthstone';stone.add(disc);stone.position.set(X,TOP+R-.004,Z);stone.rotation.y=yaw;root.add(stone);
+ const frame=(wd,h,seed)=>{const o=new T.Group(),w=batch(M.wood,{seed}),l=batch(M.linen,{seed});for(const x of [-1,1])w.add(slab(.045,h,.03,.006),{at:[x*(wd/2-.022),h/2,0],color:'#8d6d45'});for(const y of [.03,h*.5,h-.03])w.add(slab(wd-.08,.045,.026,.006),{at:[0,y,0],color:'#8d6d45'});l.add(new T.PlaneGeometry(wd-.07,h-.07,1,1),{at:[0,h/2,0],color:'#e6dcc3',size:9,own:true,tone:0});w.done(o,'frame');l.done(o,'cloth');return o};
+ const screen=new T.Group();for(let i=0;i<4;i++){const f=frame(.62,1.75,132+i);f.position.set(.028*Math.sin(i*2),0,i*.052);f.rotation.y=(i%2?1:-1)*.035;screen.add(f)}screen.position.set(-12.0,.0,-12.72);screen.rotation.y=PI/2+.1;root.add(screen);
+ const panels=[-13.5,-9.72].map((z,i)=>{const p=frame(1.45,2.5,137+i);p.position.set(i?-7.25:-7.35,.03,z);root.add(p);return p});const rail=batch(M.wood,{seed:140});for(const z of [-13.5,-9.72])rail.add(slab(5.5,.05,.07,.008),{at:[-9.4,2.58,z],color:'#7d5f3c'});rail.done(root,'rails');
+ return window.JourneyHosting.stand('screen',{root,parts:{stone,screen,panels,yaw},footprint:{r:.4,h:1.3},focus:[X,TOP+.2,Z],cue(){},step(){},update(){}})
+}};

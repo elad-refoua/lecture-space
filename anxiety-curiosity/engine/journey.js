@@ -18,6 +18,52 @@ window.atriumTour=(() => {
   time:()=>clock.manual?clock.now:performance.now(),
   hold(on=true){clock.now=performance.now();clock.manual=on;clock.queue=[];wake()},
   step(ms){clock.now+=ms;const q=clock.queue;clock.queue=[];for(const f of q)f(clock.now)}};
+ const late={n:0,on:false,all:0,made:[],mine:new Set(),into:null,busy:()=>false,due:()=>false};
+ function patient(gl){
+  const side=gl.getExtension('KHR_parallel_shader_compile'),get=gl.getProgramParameter,link=gl.linkProgram,draw1=gpu.renderBufferDirect,built=new WeakSet(),line=[],NOT_YET={};let now=null,soon=0;
+  const look=()=>{soon=0;
+   if(now&&gl.getSyncParameter(now.fence,gl.SYNC_STATUS)===gl.SIGNALED){gl.deleteSync(now.fence);built.add(now.p);now=null}
+   if(!now&&line.length&&mode!=='ride'&&mode!=='tour'){const p=line.shift();link.call(gl,p);now={p,fence:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush()}
+   if(now||line.length)soon=setTimeout(look,now?12:120)
+  };
+  const there=p=>{
+   if(built.has(p))return true;if(side){if(!get.call(gl,p,side.COMPLETION_STATUS_KHR))return false;built.add(p);return true}
+   if(late.into){late.into.add(p);const i=line.indexOf(p);if(i>0)line.unshift(...line.splice(i,1))}if(!soon)soon=setTimeout(look,0);return false
+  };
+  if(!side){late.busy=()=>!!now||line.length>0;late.due=()=>{for(const p of late.mine)if(!built.has(p))return true;return false};gl.linkProgram=p=>{line.push(p);if(!soon)soon=setTimeout(look,0)}}
+  gl.getProgramParameter=function(p,k){
+   if(!built.has(p)){
+    if(late.on&&k===gl.ACTIVE_UNIFORMS){if(!there(p))throw NOT_YET}
+    else if(!side){const i=line.indexOf(p);if(i>=0){line.splice(i,1);link.call(gl,p)}}
+   }
+   return get.call(gl,p,k)
+  };
+  gpu.renderBufferDirect=function(...a){if(!late.on)return draw1.apply(gpu,a);try{draw1.apply(gpu,a)}catch(e){if(e!==NOT_YET)throw e;late.n++;late.all++}}
+ }
+ const gently=what=>{const was=late.on;late.on=true;try{return what()}finally{late.on=was}},pause=ms=>new Promise(done=>setTimeout(done,ms));
+ const stillEl=Object.assign(document.createElement('img'),{id:'journeyStill',alt:'',hidden:true,decoding:'sync'});stillEl.setAttribute('aria-hidden','true');stageBox.insertBefore(stillEl,title);
+ let covered=null,leaving=0;
+ const stillOf=(item,k=S.k)=>{const p=plansNow().get(item?.uid);return !p||p.steps?.[k]||window.JourneyFree?.on?null:window.JourneyStills?.of(item.uid,k)||null};
+ const placeReady=item=>{const p=plansNow().get(item?.uid),w=p&&worlds.get(p.world);if(!w?.ready)return false;if(!p.object)return true;const o=objects.get(p.world+'/'+p.station+'/'+p.object);return o===null||!!o?.ready};
+ function cover(item){
+  const pic=stillOf(item);if(!pic){uncover(true);return false}
+  clearTimeout(leaving);stillEl.classList.remove('going');if(stillEl.getAttribute('src')!==pic.src)stillEl.src=pic.src;stillEl.hidden=false;canvas.style.visibility='hidden';covered={uid:item.uid,pic};return true
+ }
+ function uncover(now){
+  if(!covered)return;covered=null;canvas.style.visibility='';clearTimeout(leaving);if(now){stillEl.hidden=true;return}
+  stillEl.classList.add('going');leaving=setTimeout(()=>{stillEl.hidden=true;stillEl.classList.remove('going')},650)
+ }
+ function early(item){
+  const p=plansNow().get(item?.uid);if(!p||p.content==='full'||!cover(item))return false;
+  const {m}=covered.pic,b=studioPlane.bounds||{x:0,y:0,s:1},pane=p.content!=='world';
+  mode='idle';loop++;resting=null;stageBox.classList.remove('journeyRide');stageBox.classList.add('journeyRest');stageBox.classList.toggle('journeyObject',!pane);title.hidden=true;for(const x of plates)x.pin(null);
+  if(pane&&m){surface.style.setProperty('--projection',`translate(${b.x}px,${b.y}px) scale(${b.s}) ${m}`);surface.style.opacity='1'}
+  return true
+ }
+ function picture(quality=.82){
+  if(mode!=='rest'||!resting||settle)return null;restFrame(0);if(late.n||covered)return null;
+  return {src:canvas.toDataURL('image/webp',quality),m:resting.wantsSheet?sheets[0].matrix(cam):'',size:[canvas.width,canvas.height]}
+ }
  let gpu=null,scene,sky,post,land,lost=false,unavailable=false;
  const worlds=new Map(),objects=new Map(),people=new Map(),seen=new Set(),visited=new Set(),timers=[];
  let plans=new Map(),planKey='',sheets=null;
@@ -33,9 +79,9 @@ window.atriumTour=(() => {
   const probe=context.getExtension('WEBGL_debug_renderer_info');
   gpu.name=probe?String(context.getParameter(probe.UNMASKED_RENDERER_WEBGL)):'';
   gpu.cpu=/swiftshader|llvmpipe|basic render/i.test(gpu.name);
-  if(gpu.cpu){quality.tier=3;quality.restFps=10}
+  if(gpu.cpu){quality.tier=3;quality.restFps=10}else patient(context);gpu.late=late;
   gpu.shadowMap.enabled=!gpu.cpu;gpu.shadowMap.type=T.PCFShadowMap;gpu.shadowMap.autoUpdate=false;
-  scene=new T.Scene();scene.matrixAutoUpdate=scene.matrixWorldAutoUpdate=false;sky=window.JourneySky(gpu,scene);post=window.JourneyPost(gpu);
+  scene=new T.Scene();scene.matrixAutoUpdate=scene.matrixWorldAutoUpdate=false;sky=window.JourneySky(gpu,scene);post=window.JourneyPost(gpu);if(!gpu.cpu)post.ready?.();
   land=makeLand();sheets=[window.JourneySheet.make(3.3),window.JourneySheet.make(3.3)];
   for(const s of sheets){s.root.visible=false;scene.add(s.root)}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;if(ride)finishMovie(true);else sleep()});
@@ -68,7 +114,7 @@ window.atriumTour=(() => {
   const stones=[],r=K.chance(21);
   for(const [id,cfg] of Object.entries(REG.worlds)){
    const a=cfg.place.angle*PI/180,end=cfg.place.distance-cfg.place.radius;
-   if(!cfg.place.distance||cfg.way==='cut')continue;
+   if(!cfg.place.distance||cfg.way)continue;
    for(let d=9.2;d<end+.4;d+=.62)for(const side of [-1,1])stones.push([id,Math.sin(a)*d+Math.cos(a)*side*(.42+r()*.12),-Math.cos(a)*d+Math.sin(a)*side*(.42+r()*.12),a+(r()-.5)*.5,.8+r()*.4])
   }
   for(let i=0;i<84;i++){const a=i/84*2*PI;for(const q of [7.95,8.65])stones.push(['hub',Math.sin(a)*q,-Math.cos(a)*q,a+(r()-.5)*.5,.75+r()*.4])}
@@ -81,7 +127,7 @@ window.atriumTour=(() => {
  function make(table,name,args){
   const maker=table[name];
   if(!maker)throw Error('module '+name+' is not loaded');
-  return maker.create(...args)
+  const t=performance.now(),x=maker.create(...args);late.made.push([name,Math.round(performance.now()-t)]);return x
  }
  const reading=()=>{const j=typeof S!=='undefined'&&S.d?.journey||{},lang=j.lang==='en'?'en':'he',dir=j.dir==='ltr'||j.dir==='rtl'?j.dir:lang==='en'?'ltr':'rtl';return {lang,dir,next:dir==='rtl'?'left':'right'}};
  const context=(more={})=>({T,kit:K,registry:REG,quality,direction:reading(),...more});
@@ -232,11 +278,11 @@ window.atriumTour=(() => {
  const lift=(w,s)=>({eye:s.eye.clone().applyMatrix4(w.matrix),aim:s.aim.clone().applyMatrix4(w.matrix),fov:s.fov});
  const through=(id,out,face)=>{const g=world(REG.hub).raw.gateTo?.(id);if(!g)return null;if(out)return g.map(s=>lift(world(REG.hub),s));return face?[...g].reverse().map(s=>lift(world(REG.hub),s)):[...g].reverse().map(s=>{const q=lift(world(REG.hub),s);return {...q,aim:q.eye.clone().multiply(V(.2,1,.2)).setY(2.3)}})};
  function inside(add,w,s,out){
-  const own=walk(w)?.(out?s.station:null,out?null:s.station);if(!own)return false;
-  for(let i=1;i<8;i++)add(lift(w,own.at(i/8)),out?'a':'b');return true
+  const back=out&&w.cfg.exit==='reverse',own=back?walk(w)?.(null,s.station):walk(w)?.(out?s.station:null,out?null:s.station);if(!own)return false;
+  for(let i=1;i<8;i++)add(lift(w,own.at(back?1-i/8:i/8)),out?'a':'b');return true
  }
  const walk=w=>w.raw.travel?w.walk=w.raw.travel:w.walk;
- const forward=s=>{const l=s.world.raw.exit??s.world.cfg.exit;return !!walk(s.world)&&l!=='back'&&!(Array.isArray(l)&&l.includes(s.station))};
+ const forward=s=>{const l=s.world.raw.exit??s.world.cfg.exit;return !!walk(s.world)&&l!=='back'&&l!=='reverse'&&!(Array.isArray(l)&&l.includes(s.station))};
  const back=s=>{const q=s.rest(),d=q.eye.clone().sub(q.aim).setY(0).normalize();return {eye:q.eye.clone().addScaledVector(d,1.15).setY(mix(q.eye.y,s.sheet.floor+1.85,.6)),aim:q.aim.clone(),fov:mix(q.fov,50,.6)}};
  const meet=s=>s.object&&!s.object.raw.standin?s.shots[s.restName==='object'||s.restName==='close'?'wide':'object']():null;
  function around(a,b){
@@ -357,10 +403,10 @@ window.atriumTour=(() => {
   if(behind===d.length)return null;if(behind)return [0,0,1,1];
   const r=[x0,y0,x1,y1].map(v=>clamp(v*.5+.5));return r[2]-r[0]<.004||r[3]-r[1]<.004?null:r
  }
- const ground=V();
+ const ground=V();let waited=0,whole1=false,oneMore=0;
  const settleScene=(force=true)=>{scene.matrixWorld.copy(scene.matrix);for(const o of scene.children)if(o.visible)o.updateMatrixWorld(force)};
  function draw(q,[a,b,k,beyond],dt,t,hidden){
-  const began=performance.now();
+  const began=performance.now();late.n=0;late.into=mode==='rest'&&!hidden?late.mine=new Set():null;
   last=q;C.apply(cam,q);
   const ahead=V(0,0,-1).applyQuaternion(cam.quaternion);
   const focus=q.p.clone().addScaledVector(ahead.setY(0).normalize(),4.5).setY(0);
@@ -396,16 +442,19 @@ window.atriumTour=(() => {
   };
   gpu.info.reset();timer.begin();const part1=sharpness(two,look&&!two);
   let eb;
-  if(two){eb=sky.set(b,b,0,at(b),t,spots);cast(b,eb,true);post.layer(1,scene,eye)}
+  if(two){eb=sky.set(b,b,0,at(b),t,spots);cast(b,eb,true);gently(()=>post.layer(1,scene,eye))}
   if(look){
-   if(!two){const d=V(0,0,-1).applyQuaternion(cam.quaternion);eye.near=Math.max(.1,(Math.sin(g)*a.raw.ring.gates-q.p.x)*d.x+(-Math.cos(g)*a.raw.ring.gates-q.p.z)*d.z-.9);cast(gated,sky.set(gated,gated,0,at(gated),t,spots),true);post.layer(2,scene,eye,part);eye.near=.1}
+   if(!two){const d=V(0,0,-1).applyQuaternion(cam.quaternion);eye.near=Math.max(.1,(Math.sin(g)*a.raw.ring.gates-q.p.x)*d.x+(-Math.cos(g)*a.raw.ring.gates-q.p.z)*d.z-.9);cast(gated,sky.set(gated,gated,0,at(gated),t,spots),true);gently(()=>post.layer(2,scene,eye,part));eye.near=.1}
    if(a.peeking&&a.peeking!==gated.id)a.raw.peek(a.peeking,null);
    a.raw.peek(gated.id,two&&gated===b?post.second:post.far,open);a.peeking=gated.id
   }else for(const w of [a,world(REG.hub)])if(w.peeking){w.raw.peek(w.peeking,null);w.peeking=null}
   const one=two?a:alone,e=sky.set(whole?one:a,whole?one:b,whole?0:k,at(one),t,spots);
-  cast(one,e,two||look);post.layer(0,scene,eye);
+  cast(one,e,two||look);gently(()=>post.layer(0,scene,eye));
+  if(late.n)sky.sun.shadow.needsUpdate=true;
+  if(mode==='rest'&&!hidden){if(late.n&&(covered||waited<4)){waited+=dt||.016;hidden=true;if(!motionOK()){clearTimeout(oneMore);oneMore=setTimeout(()=>{if(mode==='rest')restFrame(.05)},60)}}else{waited=0;whole1=!late.n}}
   const out=two?sky.blend(e,eb,k):e;
   scene.matrix.identity();scene.matrixWorld.identity();for(const x of sheets){x.root.visible=!!x.on;if(x.on)x.root.updateMatrixWorld(true)}
+  if(!hidden&&whole1&&covered){whole1=false;uncover()}
   if(!hidden)post.finish(mode==='map'||tall?{...out,exposure:out.exposure*1.45,bloom:out.bloom*.6}:out,quality.frames,two?k:0);
   timer.end({to:ride?.item?.id||resting?.uid,p:+(ride?.progress||0).toFixed(3),at:Math.round(began),cpu:+(performance.now()-began).toFixed(2),calls:gpu.info.render.calls,tri:gpu.info.render.triangles,two:!!two,look:!!look,programs:gpu.info.programs.length,tex:gpu.info.memory.textures,geo:gpu.info.memory.geometries,size:Math.round(canvas.width*part1),mode});
   quality.frames++;quality.calls=gpu.info.render.calls;quality.triangles=gpu.info.render.triangles;
@@ -461,7 +510,7 @@ window.atriumTour=(() => {
  let left=null;
  function sleep(){
   if(mode==='rest'||mode==='map'||mode==='tour')left={pose:last,at:performance.now()};
-  mode='idle';loop++;resting=null;landing=false;canvas.hidden=true;title.hidden=true;plates.forEach(p=>p.pin(null));
+  mode='idle';loop++;resting=null;landing=false;canvas.hidden=true;title.hidden=true;plates.forEach(p=>p.pin(null));uncover(true);
   stageBox.classList.remove('journeyRest','journeyObject','journeyRide','journeyMap');pins.hidden=true;
   if(typeof surface!=='undefined'){surface.style.removeProperty('--projection');surface.style.removeProperty('opacity');surface.style.removeProperty('z-index')}
  }
@@ -471,6 +520,9 @@ window.atriumTour=(() => {
   if(mode==='rest'){
    govern(gap);
    owed+=gap;const every=1000/quality.restFps;
+   if(covered&&late.due()){
+    if(owed<30)return;const dt=Math.min(.1,owed/1000);owed=0;advance(dt);const o=resting?.object;try{o?.raw.update(dt,T0,{rest:true,camera:eye})}catch{}return
+   }
    if(owed<every-6&&shown>2)return;
    const dt=Math.min(.1,owed/1000);owed=0;shown++;restFrame(dt)
   }else if(mode==='ride')rideFrame(gap);
@@ -510,6 +562,12 @@ window.atriumTour=(() => {
   if(typeof S==='undefined'||!S.d||S.busy)return false;
   const item=current();
   if(!item||!S.d.spatial||!(S.show||window.JOURNEY.trial)||!init()){if(mode!=='idle')sleep();return false}
+  if(covered&&covered.uid!==item.uid)uncover(true);
+  if(window.JourneyNear&&!JourneyNear.ready(item)){const ok=early(item);if(JourneyNear.started)JourneyNear.wait(item).then(()=>{if(current()?.uid===item.uid&&!S.busy)window.restStage()});if(ok)return true;if(mode!=='idle')sleep();return false}
+  if(!gpu.cpu&&!covered&&!placeReady(item)&&!worlds.has(plansNow().get(item.uid).world)&&early(item)){
+   building=item.uid;requestAnimationFrame(()=>setTimeout(()=>{if(building===item.uid&&current()?.uid===item.uid&&!S.busy){building=null;rest()}},40));return true
+  }
+  building=null;if(!gpu.cpu&&!covered&&!placeReady(item)&&plansNow().get(item.uid).content!=='full')cover(item);
   const s=stop(item),before=mode==='rest'&&resting!==null&&resting.uid===item.uid?resting:null;seen.add(s.object?.key);visited.add(s.world.id);nowAt(item,S.k);
   if(hourFor!==item.uid){hourFor=item.uid;setHour(hourOf(s.plan))}
   const turning=stepping&&before&&before!==s&&motionOK();stepping=false;if(turning&&s.plan.content==='full')landing=true;
@@ -526,7 +584,7 @@ window.atriumTour=(() => {
   if(motionOK())wake();
   warmSoon();return true
  }
- let settle=null,skipped=false,landing=false,arise=false,stepping=false,hourFor=null;
+ let building=null,settle=null,skipped=false,landing=false,arise=false,stepping=false,hourFor=null;
  function restFrame(dt){
   const s=resting;advance(dt);
   let q=C.pose(s.rest());
@@ -560,6 +618,19 @@ window.atriumTour=(() => {
   const wide=d.map((_,i)=>Math.max(...d.slice(Math.max(0,i-5),i+6))),soft=wide.map((_,i)=>{const l=wide.slice(Math.max(0,i-5),i+6);return l.reduce((a,b)=>a+b,0)/l.length}),sum=[0];for(const x of soft)sum.push(sum.at(-1)+x);
   const all=sum.at(-1);return {ms:Math.round(s*all),at(k){const x=clamp(k)*all;let i=0,j=N;while(j-i>1){const m=i+j>>1;if(sum[m]<=x)i=m;else j=m}return clamp((i+(x-sum[i])/(sum[i+1]-sum[i]))/N)}}
  }
+ const EVEN=new URLSearchParams(location.search).get('even')!=='0';
+ function evenly(keys,exact,most=19000){
+  const N=400,way=[0],cost=[0];let was=C.sample(keys,0);const turn=[];
+  for(let i=1;i<=N;i++){const q=C.sample(keys,i/N);way.push(way.at(-1)+q.p.distanceTo(was.p));turn.push(Math.hypot((q.yaw-was.yaw)*Math.cos(q.pitch),q.pitch-was.pitch)*180/PI);was=q}
+  const L=way.at(-1);for(let i=1;i<=N;i++){const m=(way[i]+way[i-1])/2,v=Math.min(13,2+.5*Math.min(m,L-m));cost.push(cost.at(-1)+Math.hypot((way[i]-way[i-1])/v,turn[i-1]/58,.0008))}
+  const find=(list,x)=>{let i=0,j=list.length-1;while(j-i>1){const m=i+j>>1;if(list[m]<=x)i=m;else j=m}return i+(list[j]>list[i]?clamp((x-list[i])/(list[j]-list[i])):0)},read=(list,x)=>{const i=Math.min(list.length-2,Math.floor(x));return list[i]+(list[i+1]-list[i])*(x-i)};
+  const M=Math.max(20,Math.ceil(cost[N]/.05)),dt=cost[N]/M,at=[],go=[];for(let j=0;j<=M;j++)at.push(find(cost,j*dt));
+  for(let j=0;j<M;j++)go.push((read(way,at[j+1])-read(way,at[j]))/dt);
+  const w=11,low=go.map((_,j)=>Math.min(...go.slice(Math.max(0,j-w),j+w+1))),even=low.map((_,j)=>{const l=low.slice(Math.max(0,j-w),j+w+1);return l.reduce((x,y)=>x+y,0)/l.length}),time=[0];
+  go.forEach((v,j)=>time.push(time.at(-1)+dt*Math.min(3,(v+.4)/(even[j]+.4))));
+  const all=time[M],R=Math.min(.2,.7/all),ms=Math.round(exact||clamp(all*1000/(1-R),1500,most)),soft=k=>k<R?k*k/(2*R*(1-R)):k>1-R?1-(1-k)*(1-k)/(2*R*(1-R)):(k-R/2)/(1-R);
+  return {ms,wanted:Math.round(all*1000/(1-R)),at:k=>k>=1?1:clamp(read(at,find(time,soft(clamp(k))*all))/N)}
+ }
  const swerve=(p,t,dodge)=>{for(const d of dodge)p.addScaledVector(d.by,ease(1-Math.min(1,Math.abs(t-d.t)/d.w)));return p};
  function crossing(keys,s,dodge=[]){
   const m=new T.Matrix4().makeRotationY(s.sheet.yaw).setPosition(s.sheet.at).invert(),w=s.sheet.width/2+.3,h=s.sheet.width*9/32+.3;let was=null;
@@ -576,7 +647,9 @@ window.atriumTour=(() => {
    if(!best)continue;
    const a=eyes[best.i-1][1],b=eyes[best.i+1][1],go=b.clone().sub(a).setY(0);if(go.length()<.004)continue;go.normalize();
    const side=V(go.z,0,-go.x),off=eyes[best.i][1].clone().sub(best.q).dot(side),w=Math.min(.32,best.t,1-best.t);if(w<.05)continue;
-   out.push({t:best.t,w,by:side.multiplyScalar((off<0?-1:1)*(1.55-Math.abs(off)))})
+   const home=to?to.w:p.w,g=home&&!home.none&&window.JourneyGround?.of(home),back=g&&!g.none&&home.matrix.clone().invert(),open=by=>!back||eyes.every(([t,e])=>{const k=ease(1-Math.min(1,Math.abs(t-best.t)/w));if(k<.04)return true;const o=e.clone().applyMatrix4(back),q=e.clone().addScaledVector(by,k).applyMatrix4(back);return g.solid(o.x,o.z)||!g.solid(q.x,q.z)}),way=off<0?-1:1;
+   const by=[way*(1.55-Math.abs(off)),-way*(1.55+Math.abs(off)),way*(.8-Math.min(.8,Math.abs(off)))].filter(x=>Math.abs(x)>.05).map(x=>side.clone().multiplyScalar(x)).find(open);if(!by)continue;
+   out.push({t:best.t,w,by})
   }
   return out
  }
@@ -586,10 +659,11 @@ window.atriumTour=(() => {
   const cut=()=>{commit?.();return true};
   if(!S.d.spatial||!show)return false;
   if(!motionOK()||!init())return cut();
+  if(kind==='ride'||kind==='watch'){if(!gpu.cpu&&stillOf(item)&&!(placeReady(item)&&(!from||placeReady(from)||!stillOf(from,0))))return cut()}
   let a=null,b;
   const k0=S.info?.uid===from?.uid?S.info?.k??0:0;
   try{b=stop(item,S.k);a=from&&plansNow().has(from.uid)?stop(from,k0):null}catch(e){console.error('journey: '+e.message);return cut()}
-  const free=window.JourneyFree?.leg(b)||window.JourneyRoute?.leg(a,b)||null;if(free)a=free.a;
+  const tour=window.JourneyFree?.leg(b)||null,free=tour||window.JourneyRoute?.leg(a,b)||null;if(free)a=free.a;
   if(!free&&(b.plan.travel.kind==='cut'||a?.world!==b.world&&(a?.world.cfg.way==='cut'||b.world.cfg.way==='cut'))&&kind==='ride')return cut();
   const origin=mode==='rest'||mode==='map'||mode==='tour'?last:left&&performance.now()-left.at<60?left.pose:null;
   cancelMovie();
@@ -603,8 +677,8 @@ window.atriumTour=(() => {
   if(kind==='back'){keys=[{t:0,get:C.still(C.toShot(origin))},{t:.6,get:C.still(back(b))},{t:1,get:b.rest}];keys.marks=['hub','b','b'];keys.ms=2600}
   const brisk=kind!=='map'&&REG.pages?.[item.id]?.flight||0;let ms=keys.ms||forced||Math.round(clamp(!a?(b.world.hub?5200:b.world.raw.travel?10500:7800):keys.effort*265,a?.key===b.key?900:2300,a&&a.world!==b.world&&(a.world.raw.travel||b.world.raw.travel)?10500:7800));
   if(brisk)ms=Math.min(ms,brisk);
-  const same=a?.key===b.key,most=Math.max(...[a,b].map(s=>s?.world.cfg.turns||0))||150;let slow=keys.walk||kind==='map'?null:calmer(keys,ms,most);
-  for(let n=0;brisk&&n<6&&slow&&slow.ms>brisk*1.06;n++)slow=calmer(keys,ms*=.92,most);
+  const same=a?.key===b.key,most=Math.max(...[a,b].map(s=>s?.world.cfg.turns||0))||150;const even=EVEN&&a&&!same&&!keys.walk&&!tour&&(kind==='ride'||kind==='watch');let slow=keys.walk||kind==='map'?null:even?evenly(keys,brisk?Math.min(brisk,ms):forced):calmer(keys,ms,most);
+  for(let n=0;!even&&brisk&&n<6&&slow&&slow.ms>brisk*1.06;n++)slow=calmer(keys,ms*=.92,most);
   const dodge=[];if(!same&&kind!=='map')for(let n=0;n<3;n++){const more=dodges(keys,slow?.ms||ms,slow,dodge);if(!more.length)break;dodge.push(...more)}
   ride={a,b,from,item,early:!same&&(!a?.wantsSheet||plates[0].has(from,k0)),keys,ms:slow?.ms||ms,slow,dodge,lifts:same?[]:[a,b].map(s=>s?.wantsSheet?crossing(keys,s,dodge):null),light:lights(keys,a,b),clock:0,progress:0,k0,step:S.k,committed:false,kind,token:animationId,walk:keys.walk,same:a?.key===b.key,arrived:false,frames:[]};
   seen.add(b.object?.key);seen.add(a?.object?.key);
@@ -716,7 +790,7 @@ window.atriumTour=(() => {
   pins.hidden=rise<1;
   const low=[];
   if(rise===1)for(const b of pins.querySelectorAll('[data-world]')){
-   const id=b.dataset.world,own=REG.worlds[id].way==='cut',g=!own&&through(id,true),v=g?g[1].eye.clone().setY(3.9):V(0,id===REG.hub?5.6:3.2,0).applyMatrix4(world(id).matrix);
+   const id=b.dataset.world,own=!!REG.worlds[id].way,g=!own&&through(id,true),v=g?g[1].eye.clone().setY(3.9):V(0,id===REG.hub?5.6:3.2,0).applyMatrix4(world(id).matrix);
    if(own){const q=v.applyMatrix4(cam.matrixWorldInverse),h=Math.tan(cam.fov*PI/360),d=Math.max(1,-q.z);let x=q.x/(d*h*ASPECT),y=q.y/(d*h);if(q.z>-1){x=Math.sign(q.x||1)*Math.min(1,Math.abs(q.x)/30);y=-1}v.set(clamp(x,-.9,.9),clamp(y,-.9,.86),0);while(low.some(o=>Math.abs(o.x-v.x)<.24&&Math.abs(o.y-v.y)<.12))v.y+=.125;low.push(v)}else v.project(cam);b.style.left=(50+v.x*50)+'%';b.style.top=(50-v.y*50)+'%'
   }
  }
@@ -735,7 +809,7 @@ window.atriumTour=(() => {
   if(warming||!gpu||gpu.cpu)return;
   warming=setTimeout(()=>{
    warming=null;
-   if(mode==='ride'||mode==='map'||S.busy||window.JourneyFree?.moving){warmSoon();return}
+   if(mode==='ride'||mode==='map'||S.busy||covered||window.JourneyFree?.moving){warmSoon();return}
    const next=toWarm()[0];
    if(!next)return;
    warmed.add(next.uid);busyWarm=true;const on=()=>{busyWarm=false;warmSoon()};Promise.resolve(prewarm(next)).then(on,on)
@@ -752,12 +826,27 @@ window.atriumTour=(() => {
   const put=on=>{for(const p of cast)p.raw.root.visible=on;if(first)for(const x of sheets)x.root.visible=on;w.root.visible=on||was[0];if(s.object)s.object.raw.root.visible=on||was[1]};put(false);
   return built.then(()=>{
    if(mode==='ride'||mode==='map'){warmed.delete(item.uid);return}
-   const all=[];for(const r of [w.root,s.object?.raw.root])r?.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;all.push(o)}});
-   put(true);settleScene();gpu.setRenderTarget(tiny);gpu.render(scene,eye);gpu.setRenderTarget(null);for(const o of all)o.frustumCulled=true;
-   if(!w.ready){const keep=last;if(mode==='idle')resize();w.near=true;draw(C.pose(s.shots.wide()),[w,w,0],0,T0,mode!=='idle');last=keep}
-   put(false);
-   if(s.object)s.object.ready=true;w.ready=true
+   let left=0;const fresh=!w.ready;
+   const picture=()=>{
+    const all=[];for(const r of [w.root,s.object?.raw.root])r?.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;all.push(o)}});
+    put(true);settleScene();late.n=0;scene.environment=sky.ibl(w.key,w.env);sky.sun.shadow=sky.shade(w.key,w.env.shadow.r,w.env.shadow.size);sky.sun.shadow.needsUpdate=true;gpu.shadowMap.needsUpdate=true;
+    gpu.setRenderTarget(tiny);gently(()=>gpu.render(scene,eye));gpu.setRenderTarget(null);for(const o of all)o.frustumCulled=true;left=late.n;
+    if(fresh){const keep=last,shown=waited;if(mode==='idle')resize();w.near=true;draw(C.pose(s.shots.wide()),[w,w,0],0,T0,mode!=='idle'||opening);last=keep;waited=shown;left+=late.n}
+    put(false)
+   };
+   return (async()=>{
+    for(let n=0;n<260;n++){picture();if(!left)break;do await pause(late.busy()?90:fresh&&opening?30:60);while(late.busy());if(mode==='ride'||mode==='map'){warmed.delete(item.uid);return}}
+    if(s.object)s.object.ready=true;w.ready=true;nudge()
+   })()
   })
+ }
+ let opening=false;const firsts=new Map();
+ function first(item=current()){
+  if(!item||!S.d?.spatial||!init()||gpu.cpu||mode!=='idle')return Promise.resolve(false);
+  if(!firsts.has(item.uid))firsts.set(item.uid,(async()=>{
+   opening=true;try{const s=stop(item);seen.add(s.object?.key);const h=hourOf(s.plan);if(h!==null){hourFor=item.uid;setHour(h)}await prewarm(item);warmed.add(item.uid);return true}catch(e){console.warn('journey: the opening picture: '+e.message);return false}finally{opening=false}
+  })());
+  return firsts.get(item.uid)
  }
  function rememberSurface(){
   const item=current();if(!item||!(S.show||window.JOURNEY.trial)||S.info?.uid!==item.uid)return;
@@ -780,7 +869,7 @@ window.atriumTour=(() => {
  }
  addEventListener('resize',()=>{if(mode!=='idle'){resize();if(mode==='rest')restFrame(0)}});
  let tall=false;const ways={lights,gate,through,calmer,high(x){tall=x},paint(q,w){draw(q,[w,w,0],0,T0)},get last(){return last}};
- window.JOURNEY={trial:false,ways,get direction(){return reading()},timer,nowAt,warm:warmSoon,clock,quality,inspect,rest,trips,toggle,flyby,get touring(){return mode==='tour'&&trip.clock<trip.ms},get waiting(){return S.d?toWarm().length+(warming||busyWarm?1:0):1},plans:plansNow,stop,world,worlds,objects,people,prewarm,init,resize,cam,get scene(){return scene},get mode(){return mode},get gpu(){return gpu},refresh(){planKey='';stops.clear()},
+ window.JOURNEY={trial:false,ways,get direction(){return reading()},timer,nowAt,warm:warmSoon,clock,quality,inspect,rest,trips,toggle,flyby,get touring(){return mode==='tour'&&trip.clock<trip.ms},get waiting(){return S.d?toWarm().length+(warming||busyWarm?1:0):1},plans:plansNow,stop,world,worlds,objects,people,prewarm,first,late,early,picture,placeReady,get behind(){return !!covered&&plansNow().get(covered.uid)?.content==='world'&&resting?.uid!==covered.uid},init,resize,cam,get scene(){return scene},get mode(){return mode},get gpu(){return gpu},refresh(){planKey='';stops.clear()},
   look(eye,aim,fov=45,worldId=REG.hub){if(!init())return;const w=world(worldId);canvas.hidden=false;draw(C.pose({eye:V(...eye),aim:V(...aim),fov}),[w,w,0],.016,T0+=.016)}};
  return {start,stop:stopRide,inspect,survey,returnFromMap,rememberSurface}
 })();
