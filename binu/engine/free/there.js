@@ -1,0 +1,1 @@
+window.JOURNEY_FILMS_THERE={"flattery":{"seconds":76,"picture":true,"mb":2.2},"pen-film":{"seconds":23.5,"picture":true,"mb":1.2},"pulse-film":{"seconds":16.9,"picture":true,"mb":4},"eye-film":{"seconds":22,"picture":true,"mb":9.2},"eyes-face":{"picture":true},"eyes-screen":{"picture":true}};

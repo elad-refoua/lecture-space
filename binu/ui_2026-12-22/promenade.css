@@ -1,0 +1,62 @@
+
+#promenade,#passage{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+#promenade{background:linear-gradient(180deg,#030910,var(--hall-deep) 30%,var(--hall-mid) 60%,#080f17)}
+#promenade .space,#passage .space{position:absolute;inset:0;transform-origin:0 0;backface-visibility:hidden}
+#promenade canvas,#promenade .floorLight img{display:block;width:100%;height:100%}
+#promenade .vault,#promenade .marble{z-index:1}
+#promenade .vault{background:
+ repeating-linear-gradient(90deg,transparent 0 74px,#14151a 75px 84px,transparent 85px 114px,var(--hall-trim) 115px 117px,transparent 118px 121px),
+ linear-gradient(0deg,#060d13,#1d3036 40%,#040c12 80%,#25363d)}
+#promenade .marble{background:
+ linear-gradient(0deg,#050913a6,#162c3444 70%,#050b12),
+ repeating-linear-gradient(0deg,#050e13b3 0 2px,transparent 2px 107px),
+ repeating-linear-gradient(90deg,#020b177d 0 1px,transparent 2px 148px),
+ linear-gradient(90deg,var(--hall-deep),var(--hall-mid) 30%,var(--hall-deep) 55%,var(--hall-mid) 90%)}
+#promenade .marble::before,#promenade .vault::before{content:"";position:absolute;inset:13% -2% auto;height:4px;background:var(--hall-trim);box-shadow:0 0 17px var(--hall-trim),0 23px 0 -1px var(--hall-trim)}
+#promenade .vault::before{top:41%;height:8px;background:var(--hall-light);box-shadow:0 0 22px var(--hall-light),0 28px 0 -3px var(--hall-trim)}
+#promenade .column{background:linear-gradient(90deg,#060a11,#2e3a41 12%,#101921 24%,#14181e 72%,var(--hall-trim) 79%,#0b1319 84%,#050b12);opacity:.91}
+#promenade .balcony,#promenade .eaves{background:linear-gradient(0deg,#0b1721,#020910 6%,var(--hall-light) 7%,#121f26 8%,#08111d 12%,var(--hall-mid) 86%,#04080d 89%,var(--hall-trim) 92%,#020e14 93%)}
+#promenade .eaves{background:linear-gradient(0deg,#090d12,#3d3b38 9%,var(--hall-light) 13%,#121d26 16%,#080e17 22%,var(--hall-deep))}
+#promenade .pool,#promenade .floorLight{z-index:2;background:radial-gradient(ellipse,#010913 5%,#050715ab 46%,transparent 70%)}
+#promenade .floorLight{opacity:.19;mask-image:linear-gradient(transparent 6%,black 26%,transparent 95%);background:linear-gradient(90deg,transparent,var(--hall-light),transparent)}
+#promenade .floorLight img{transform:scaleY(-1);opacity:.37}
+#promenade .lightField{position:absolute;inset:0;z-index:4}
+#promenade .deskEdge{z-index:4;background:linear-gradient(0deg,#271808,#25170fac 18%,#120906 19% 83%,#ebc282 87%,#603e26 91%,#281905);border-radius:3%}
+#promenade .deskTop{z-index:4;background:radial-gradient(ellipse,#ffe5b1ac,transparent 53%),repeating-linear-gradient(102deg,#59371a 0 6px,#563117 8px 16px,#674534 17px 18px);border:4px solid #c19561;box-sizing:border-box}
+#promenade .backing{z-index:3;box-shadow:0 18px 37px #000b;overflow:hidden;
+ background:linear-gradient(90deg,#050b12,#111c25 3%,transparent 21% 79%,#111c25 97%,#030912),
+ repeating-linear-gradient(90deg,#0005 0 2px,transparent 3px 13px),
+ linear-gradient(0deg,#0a1421,var(--hall-mid) 32%,var(--hall-deep) 85%,#03080b)}
+#promenade .backing:is(.console,.tablet){border-radius:360px 360px 0 0}
+#promenade .backing i{position:absolute;inset:7% auto 3% 2.5%;width:3px;background:var(--hall-trim);box-shadow:0 0 10px var(--hall-trim)}
+#promenade .backing i+i{left:auto;right:2.5%}
+#promenade .backing b{position:absolute;top:13%;left:21%;right:21%;height:5px;background:var(--hall-light);box-shadow:0 0 23px 6px var(--hall-light)}
+#promenade .halo{z-index:2;background:radial-gradient(ellipse,#010d1a 16%,#021323e6 45%,transparent 72%)}
+#promenade .lantern{z-index:3;background:radial-gradient(ellipse,#010a14dd 0%,#090e1bcc 43%,transparent 70%)}
+#promenade .lantern i,#promenade .lantern b{position:absolute;inset:18% 7%;border-radius:50%;border:3px solid var(--hall-trim);opacity:.65;box-shadow:0 0 18px 3px #ffdeb128}
+#promenade .lantern b{inset:15% 4%;border:6px dotted var(--hall-light);opacity:.4}
+#travel[data-world=practice] .lantern i,#travel[data-world=research] .lantern b{border-radius:34% 66%;transform:rotate(24deg)}
+#promenade .dais{z-index:3;background:radial-gradient(ellipse,#090f1b 37%,var(--hall-trim) 38%,#131d24 39% 53%,var(--hall-light) 54%,#0a1419 55% 57%,transparent 59%)}
+#promenade .plinth{z-index:4;border-radius:50% / 14%;background:linear-gradient(90deg,#06090d,#3e4247 8%,#0c171c 26%,#181e28 64%,#4f483f 93%,#071219);box-shadow:inset 0 -20px 0 #05090e,inset 0 -24px 0 var(--hall-trim)}
+#promenade .plinth::before{content:"";position:absolute;inset:-18% -2% auto;height:40%;border-radius:50%;background:radial-gradient(ellipse,#ecffff,var(--hall-light) 14%,#0e2430 51%,var(--hall-trim) 57%,#090f16 59% 65%,var(--hall-light) 66%,#050e13 70%);box-shadow:0 0 66px -26px var(--hall-light)}
+#promenade .sculpture{z-index:5;will-change:transform}
+#promenade .sculpture::after{content:"";position:absolute;inset:84% 10% -11%;background:radial-gradient(ellipse,var(--hall-light),transparent 64%);opacity:.36}
+#travel.walking #stations::after,#travel.walking #stations::before,#travel.walking .station.wall .mountLeg,#travel.walking .station .footprint{display:none}
+#travel.walking .station:not(.object) .pane::after{opacity:.36}
+#travel.walking .station:not(.object) .frameEdge{box-shadow:inset 0 3px 4px #ffdd9fd6,0 14px 0 -2px #0a111e,0 21px 0 #87705b,0 38px 60px #000b}
+#travel.walking .station.object .frameEdge{background:radial-gradient(ellipse at 50% 100%,#97f8ff36,transparent 68%);clip-path:none}
+#travel.walking #incoming{z-index:2}
+#passage{z-index:3}
+#passage canvas{width:100%;height:100%;display:block}
+#travel.walking::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse,#08152200 50%,#01081270 100%)}
+#travel #chapter{z-index:6}
+#travel.doorway #chapter{visibility:hidden}
+#travel[data-world=meeting] .backing,#travel[data-world=studio] .backing{background:linear-gradient(0deg,#130c07b8,transparent 45%),repeating-linear-gradient(90deg,#593620 0 9px,#251711 10px 17px,#120d0a 17px 19px,#755437 19px 21px)}
+#travel[data-world=research] .backing{background:repeating-linear-gradient(90deg,#082737 0 5px,#12384a 6px 9px),linear-gradient(0deg,#1a2431,#395663)}
+#travel[data-world=discovery] .vault{background:repeating-linear-gradient(90deg,#030f1b 0 38px,#28485c 41px,#182c40 43px,#06111f 44px 85px)}
+@media(max-aspect-ratio:4/3){
+ .show #screen.inRoom{background:radial-gradient(ellipse at 50% 26%,#123342,#030c14 74%)}
+ .show #screen.inRoom #cinema{background:linear-gradient(178deg,#04111c,#15404b 48%,#061421)}
+ #travel #chapter small{font-size:36px}#travel #chapter strong{font-size:47px}
+ #liveTools{max-width:96vw;flex-wrap:wrap;justify-content:center}
+}
